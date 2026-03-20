@@ -15,6 +15,9 @@ class user.TopLevelClass {
   a: string
 }
 enum user.TopLevelEnum
+class user.TopLevelClass$stream {
+  a: null | string @sap.parse_without_null
+}
 
 === TIR2 (package baml) ===
 

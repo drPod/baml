@@ -16,6 +16,10 @@ function user.GetUser$render_prompt() -> baml.llm.PromptAst throws never {
 function user.GetUser$build_request() -> baml.http.Request throws never {
   baml.llm.build_request("GetUser", map {  }) : baml.http.Request
 }
+class user.MyClass$stream {
+  name: null | string @sap.parse_without_null
+  age: null | int @sap.parse_without_null @sap.in_progress_never
+}
 
 === TIR2 (package baml) ===
 

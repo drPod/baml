@@ -16,6 +16,10 @@ class user.User {
   name: string
   age: int
 }
+class user.User$stream {
+  name: null | string @sap.parse_without_null
+  age: null | int @sap.parse_without_null @sap.in_progress_never
+}
 
 === TIR2 (package baml) ===
 

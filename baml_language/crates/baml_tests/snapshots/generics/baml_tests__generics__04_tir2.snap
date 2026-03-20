@@ -14,6 +14,12 @@ function user.GetTodo() -> user.Todo throws never {
   }
   !! 165..185: unresolved name: baml
 }
+class user.Todo$stream {
+  id: null | int @sap.parse_without_null @sap.in_progress_never
+  title: null | string @sap.parse_without_null
+  completed: null | bool @sap.parse_without_null @sap.in_progress_never
+  userId: null | int @sap.parse_without_null @sap.in_progress_never
+}
 
 === TIR2 (package baml) ===
 

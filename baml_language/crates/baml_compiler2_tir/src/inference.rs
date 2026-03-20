@@ -460,7 +460,10 @@ fn collect_class_fields<'db>(
                 let resolved = resolve_class_fields(db, *loc);
                 let qualified =
                     crate::lower_type_expr::qualify_def(db, Definition::Class(*loc), name);
-                classes.insert(qualified, resolved.fields.clone());
+                classes.insert(
+                    qualified,
+                    resolved.fields.iter().map(|(n, t, _)| (n.clone(), t.clone())).collect(),
+                );
             }
         }
     }
@@ -472,7 +475,8 @@ fn collect_class_fields<'db>(
 /// Resolved class fields — `TypeExpr` resolved to `Ty` for each field.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResolvedClassFields {
-    pub fields: Vec<(Name, Ty)>,
+    /// (field name, resolved type, SAP attribute names)
+    pub fields: Vec<(Name, Ty, Vec<Name>)>,
     /// Type lowering diagnostics: (error, span of the type annotation).
     pub diagnostics: Vec<(crate::infer_context::TirTypeError, text_size::TextRange)>,
 }
@@ -562,7 +566,12 @@ pub fn resolve_class_fields<'db>(
                     ty
                 })
                 .unwrap_or(Ty::Unknown);
-            (f.name.clone(), ty)
+            let sap_attrs: Vec<Name> = f.attributes
+                .iter()
+                .filter(|a| a.name.starts_with("sap."))
+                .map(|a| a.name.clone())
+                .collect();
+            (f.name.clone(), ty, sap_attrs)
         })
         .collect();
 

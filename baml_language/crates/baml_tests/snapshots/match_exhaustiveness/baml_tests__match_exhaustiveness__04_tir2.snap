@@ -915,6 +915,52 @@ function user.JumpTableClassTypeTag(pet: user.Cat | user.Dog | user.Bird | user.
         "fish" : "fish"
   }
 }
+class user.Success$stream {
+  data: null | string @sap.parse_without_null
+}
+class user.Failure$stream {
+  reason: null | string @sap.parse_without_null
+}
+type user.Result$stream = unknown | unknown
+  !! 0..0: unresolved type: Success$stream
+  !! 0..0: unresolved type: Failure$stream
+class user.Pending$stream {
+  eta: null | int @sap.parse_without_null @sap.in_progress_never
+}
+type user.FullResult$stream = unknown | unknown | unknown
+  !! 0..0: unresolved type: Success$stream
+  !! 0..0: unresolved type: Failure$stream
+  !! 0..0: unresolved type: Pending$stream
+type user.AlwaysTrue$stream = true
+type user.AlwaysFalse$stream = false
+type user.CustomBool$stream = true | false
+type user.Role$stream = "user" | "assistant" | "system"
+type user.HttpOk$stream = 200
+type user.HttpCreated$stream = 201
+type user.SuccessCode$stream = 200 | 201 | 204
+type user.MaybeResult$stream = null | unknown
+  !! 0..0: unresolved type: Result$stream
+type user.MaybeOk$stream = null | 200
+type user.MixedLiterals$stream = 200 | "success" | true
+type user.OkCode$stream = 200
+type user.OkOrCreated$stream = unknown | 201
+  !! 0..0: unresolved type: OkCode$stream
+type user.DoubleMaybe$stream = null | unknown
+  !! 0..0: unresolved type: MaybeResult$stream
+type user.SuccessOr200$stream = unknown | 200
+  !! 0..0: unresolved type: Success$stream
+class user.Cat$stream {
+  name: null | string @sap.parse_without_null
+}
+class user.Dog$stream {
+  name: null | string @sap.parse_without_null
+}
+class user.Bird$stream {
+  name: null | string @sap.parse_without_null
+}
+class user.Fish$stream {
+  name: null | string @sap.parse_without_null
+}
 
 === TIR2 (package baml) ===
 

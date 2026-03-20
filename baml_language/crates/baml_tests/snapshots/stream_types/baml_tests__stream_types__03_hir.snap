@@ -1,0 +1,93 @@
+---
+source: crates/baml_tests/src/generated_tests.rs
+---
+=== HIR ITEMS ===
+class WithBlockAttrs {
+  a: int
+  b: string
+}
+
+class AttrFoo {
+  x: int
+}
+
+class Config {
+  id: int
+  name: string
+  data: AttrFoo
+}
+
+class Bar {
+  ref: Foo
+  items: int[]
+  nested: Foo[]
+  mapping: map<string, int>
+  opt: int?
+}
+
+class Foo {
+  a: int
+  b: string
+  c: float
+  d: bool
+}
+
+class Complex {
+  color: Color
+  literal: 5
+  str_literal: "hello"
+  union_field: int | string[]
+  alias_field: StringAlias
+  nested_list: Inner[][]
+  optional_class: Inner?
+  union_with_null: int | null | string
+}
+
+class Inner {
+  value: int
+}
+
+enum Color {
+  Red
+  Green
+  Blue
+}
+
+type AliasToClass = Inner
+
+type StringAlias = string
+
+class SelfRef {
+  name: string
+  children: SelfRef[]
+}
+
+class AllMustExist {
+  a: int
+  b: string
+  c: float
+}
+
+class MustExistClass {
+  v: int
+}
+
+class NeverFields {
+  lit_int: 42
+  lit_str: "fixed"
+  lit_bool: true
+}
+
+class UnionWithMustExist {
+  mixed: MustExistClass | 5
+}
+
+class AllDone {
+  a: int
+  b: string
+  c: EdgeFoo
+}
+
+class EdgeFoo {
+  x: int
+}

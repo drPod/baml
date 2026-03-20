@@ -36,6 +36,10 @@ function user.mixedArray() -> int | string[] throws never {
     [1, "two", 3] : int | string[]
   }
 }
+class user.Point$stream {
+  x: null | int @sap.parse_without_null @sap.in_progress_never
+  y: null | int @sap.parse_without_null @sap.in_progress_never
+}
 class user.Point {
   x: int
   y: int
@@ -53,6 +57,14 @@ function user.vec2d() -> user.Vec2D throws never {
   { : user.Vec2D
     Vec2D { p: Point { x: 1, y: 2 }, q: Point { x: 3, y: 4 } } : user.Vec2D
   }
+}
+class user.Point$stream {
+  x: null | int @sap.parse_without_null @sap.in_progress_never
+  y: null | int @sap.parse_without_null @sap.in_progress_never
+}
+class user.Vec2D$stream {
+  p: null | unknown @sap.parse_without_null
+  q: null | unknown @sap.parse_without_null
 }
 function user.stringValues() -> map<string, string> throws never {
   { : map<string, string>

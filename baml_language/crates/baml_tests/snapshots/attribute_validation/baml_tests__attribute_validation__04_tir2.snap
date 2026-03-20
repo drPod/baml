@@ -16,6 +16,17 @@ class user.HasDuplicateFieldAttr {
 enum user.HasDuplicateVariant
 enum user.HasDuplicateEnumAttr
 enum user.HasDuplicateVariantAttr
+class user.HasDuplicateDescription$stream {
+  name: null | string @sap.parse_without_null
+}
+class user.HasDuplicateField$stream {
+  name: null | string @sap.parse_without_null
+  age: null | int @sap.parse_without_null @sap.in_progress_never
+  name: null | int @sap.parse_without_null @sap.in_progress_never
+}
+class user.HasDuplicateFieldAttr$stream {
+  name: null | string @sap.parse_without_null
+}
 
 === TIR2 (package baml) ===
 

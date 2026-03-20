@@ -46,6 +46,9 @@ function user.param_in_if_statement(b: bool) -> int throws never {
       }
   }
 }
+class user.Baz$stream {
+  name: null | string @sap.parse_without_null
+}
 
 === TIR2 (package baml) ===
 

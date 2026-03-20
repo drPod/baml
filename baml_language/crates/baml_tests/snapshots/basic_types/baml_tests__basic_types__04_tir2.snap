@@ -14,6 +14,18 @@ class user.FieldAttributes {
 class user.ClassAttributes {
   name: string
 }
+class user.FieldAttributes$stream {
+  money: null | int @sap.parse_without_null @sap.in_progress_never
+  currency: null | string @sap.parse_without_null
+  name: null | string @sap.parse_without_null
+  summary: null | string @sap.parse_without_null
+  details: null | string
+  state: null | string @sap.parse_without_null
+  multiple: null | string @sap.in_progress_never
+}
+class user.ClassAttributes$stream {
+  name: null | string @sap.parse_without_null
+}
 function user.GetUser(id: int) -> user.User throws never {
   baml.llm.call_llm_function<T>(Client { name: "openai/gpt-4o", client_type: baml.llm.ClientType.Primitive, sub_clients: [], retry: null, counter: 0 }, "GetUser", map { "id": id }) : user.User
 }
@@ -69,6 +81,21 @@ type user.MixedList = int | string[]
 type user.MixedMap = map<string, int | string>
 type user.UnionOfArrays = int[] | string[]
 type user.ReallyLongMapType = map<string, "fieopwaiwjepfoiwajpoweijf" | int | string | bool | float | int[] | string[] | map<string, int | string> | map<string, map<string, int | string>> | map<string, map<string, map<string, int | string>>> | map<string, map<string, map<string, map<string, int | string>>>>>
+class user.User$stream {
+  id: null | int @sap.parse_without_null @sap.in_progress_never
+  name: null | string @sap.parse_without_null
+  email: null | string @sap.parse_without_null
+}
+type user.Role$stream = "user" | "assistant" | "system"
+type user.OptionalRole$stream = null | "admin"
+type user.RoleList$stream = "reader"[]
+type user.OptionalRoleList$stream = null | "writer"[]
+type user.OptionalCode$stream = null | 200
+type user.OptionalFlag$stream = null | true
+type user.MixedList$stream = int | string[]
+type user.MixedMap$stream = map<string, int | string>
+type user.UnionOfArrays$stream = int[] | string[]
+type user.ReallyLongMapType$stream = map<string, "fieopwaiwjepfoiwajpoweijf" | int | string | bool | float | int[] | string[] | map<string, int | string> | map<string, map<string, int | string>> | map<string, map<string, map<string, int | string>>> | map<string, map<string, map<string, map<string, int | string>>>>>
 
 === TIR2 (package baml) ===
 

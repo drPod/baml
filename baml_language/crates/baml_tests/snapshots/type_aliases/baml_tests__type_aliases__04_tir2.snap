@@ -21,6 +21,12 @@ function user.Baz() -> user.Json throws never {
     "hello" : "hello"
   }
 }
+type user.foo$stream = unknown
+  !! 0..0: unresolved type: bar$stream
+type user.bar$stream = int
+type user.Json$stream = int | float | string | unknown[] | map<string, unknown>
+  !! 0..0: unresolved type: Json$stream
+  !! 0..0: unresolved type: Json$stream
 type user.JSON = int | float | string | bool | user.JSON[] | map<string, unknown>
   !! 11..67: unresolved type: json
 class user.NotJSON {
@@ -36,6 +42,12 @@ function user.MakeJSON(i: user.NotJSON) -> user.JSON throws never {
     i.inner : unknown
   }
   !! 92..97: unresolved type: name
+}
+type user.JSON$stream = int | float | string | bool | unknown[] | map<string, unknown>
+  !! 0..0: unresolved type: JSON$stream
+  !! 0..0: unresolved type: json
+class user.NotJSON$stream {
+  inner: null | unknown @sap.parse_without_null
 }
 
 === TIR2 (package baml) ===

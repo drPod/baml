@@ -2052,8 +2052,16 @@ impl CompilerRunner {
                                         let header = format!("  {kind_str} {fqn} {{");
                                         writeln!(output, "{header}").ok();
                                         output_annotated.push((header, status));
-                                        for (fname, fty) in &resolved.fields {
-                                            let line = format!("    {fname}: {fty}");
+                                        for (fname, fty, sap_attrs) in &resolved.fields {
+                                            let line = if sap_attrs.is_empty() {
+                                                format!("    {fname}: {fty}")
+                                            } else {
+                                                let attrs_str = sap_attrs.iter()
+                                                    .map(|a| format!("@{a}"))
+                                                    .collect::<Vec<_>>()
+                                                    .join(" ");
+                                                format!("    {fname}: {fty} {attrs_str}")
+                                            };
                                             writeln!(output, "{line}").ok();
                                             output_annotated.push((line, status));
                                         }
@@ -2792,7 +2800,7 @@ impl CompilerRunner {
                                 "  {} fields (resolved):",
                                 resolved.fields.len()
                             )));
-                            for (fname, fty) in &resolved.fields {
+                            for (fname, fty, _sap_attrs) in &resolved.fields {
                                 detail.push(vec![
                                     DetailSpan::Code(format!("    {fname}")),
                                     DetailSpan::TypeAnnotation(format!(": {fty}")),

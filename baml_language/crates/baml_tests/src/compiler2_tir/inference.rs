@@ -45,6 +45,9 @@ fn class_field_access() {
         return x.name : string
       }
     }
+    class user.Foo$stream {
+      name: null | string @sap.parse_without_null
+    }
     ");
 }
 
@@ -78,6 +81,9 @@ fn unresolved_field() {
         return x.missing : unknown
       }
       !! 63..73: unresolved member: user.Foo.missing
+    }
+    class user.Foo$stream {
+      name: null | string @sap.parse_without_null
     }
     ");
 }
@@ -149,6 +155,11 @@ fn resolve_class_fields_query() {
       y: float
       label: string
     }
+    class user.Point$stream {
+      x: null | int @sap.parse_without_null @sap.in_progress_never
+      y: null | float @sap.parse_without_null @sap.in_progress_never
+      label: null | string @sap.parse_without_null
+    }
     ");
 }
 
@@ -156,7 +167,10 @@ fn resolve_class_fields_query() {
 fn resolve_type_alias_query() {
     let mut db = make_db();
     let file = db.add_file("test.baml", "type MyStr = string");
-    insta::assert_snapshot!(render_tir(&db, file), @"type user.MyStr = string");
+    insta::assert_snapshot!(render_tir(&db, file), @r"
+    type user.MyStr = string
+    type user.MyStr$stream = string
+    ");
 }
 
 #[test]

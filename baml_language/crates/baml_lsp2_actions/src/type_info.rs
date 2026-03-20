@@ -224,7 +224,7 @@ fn type_info_for_definition(db: &dyn Db, def: Definition<'_>) -> Option<TypeInfo
             let fields = resolved
                 .fields
                 .iter()
-                .map(|(field_name, ty)| (field_name.as_str().to_string(), utils::display_ty(ty)))
+                .map(|(field_name, ty, _)| (field_name.as_str().to_string(), utils::display_ty(ty)))
                 .collect();
 
             Some(TypeInfo::Class {

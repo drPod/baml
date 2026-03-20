@@ -31,6 +31,9 @@ function user.Broken.MixedLiteralAndTyped(x: int) -> string throws never {
         "mixed" : "mixed"
   }
 }
+class user.Broken$stream {
+  field: null | int @sap.parse_without_null @sap.in_progress_never
+}
 
 === TIR2 (package baml) ===
 

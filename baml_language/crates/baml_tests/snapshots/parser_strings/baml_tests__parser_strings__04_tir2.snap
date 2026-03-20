@@ -24,6 +24,18 @@ function user.FormatMessage$render_prompt(name: string) -> baml.llm.PromptAst th
 function user.FormatMessage$build_request(name: string) -> baml.http.Request throws never {
   baml.llm.build_request("FormatMessage", map { "name": name }) : baml.http.Request
 }
+class user.NestedQuotes$stream {
+  single_in_double: null | string @sap.parse_without_null
+  double_in_single: null | string @sap.parse_without_null
+  She: null | unknown @sap.parse_without_null
+  hello: "')
+  escaped_in_escaped string @alias(" @sap.pending_never @sap.in_progress_never
+  The: null | unknown @sap.parse_without_null
+  quote: null | unknown @sap.parse_without_null
+  is: null | unknown @sap.parse_without_null
+  complex_nesting: null | string @sap.parse_without_null
+  json_like: null | string @sap.parse_without_null
+}
 class user.RawStrings {
   simple: string
   with_quotes: string
@@ -40,6 +52,12 @@ function user.ProcessText$render_prompt(input: string) -> baml.llm.PromptAst thr
 function user.ProcessText$build_request(input: string) -> baml.http.Request throws never {
   baml.llm.build_request("ProcessText", map { "input": input }) : baml.http.Request
 }
+class user.RawStrings$stream {
+  simple: null | string @sap.parse_without_null
+  with_quotes: null | string @sap.parse_without_null
+  multi_hash: null | string @sap.parse_without_null
+  multiline: null | string @sap.parse_without_null
+}
 class user.Messages {
   greeting: string
   empty: string
@@ -51,6 +69,13 @@ function user.GetRole() -> "admin" | "user" | "guest" throws never {
   { : never
     return "user" : "user"
   }
+}
+class user.Messages$stream {
+  greeting: null | string @sap.parse_without_null
+  empty: null | string @sap.parse_without_null
+  with_spaces: null | string @sap.parse_without_null
+  with_escapes: null | string @sap.parse_without_null
+  with_quotes: null | string @sap.parse_without_null
 }
 class user.UnicodeStrings {
   emoji_basic: string
@@ -65,6 +90,20 @@ class user.UnicodeStrings {
   arrows: string
   zero_width: string
   rtl_override: string
+}
+class user.UnicodeStrings$stream {
+  emoji_basic: null | string @sap.parse_without_null
+  emoji_multiple: null | string @sap.parse_without_null
+  emoji_in_text: null | string @sap.parse_without_null
+  chinese: null | string @sap.parse_without_null
+  arabic: null | string @sap.parse_without_null
+  japanese: null | string @sap.parse_without_null
+  russian: null | string @sap.parse_without_null
+  math_symbols: null | string @sap.parse_without_null
+  currency: null | string @sap.parse_without_null
+  arrows: null | string @sap.parse_without_null
+  zero_width: null | string @sap.parse_without_null
+  rtl_override: null | string @sap.parse_without_null
 }
 
 === TIR2 (package baml) ===

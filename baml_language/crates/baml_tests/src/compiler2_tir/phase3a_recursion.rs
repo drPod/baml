@@ -15,6 +15,8 @@ fn type_alias_direct_self_reference() {
     insta::assert_snapshot!(render_tir(&db, file), @r"
     type user.A = user.A
       !! 0..10: recursive type alias cycle: A
+    type user.A$stream = unknown
+      !! 0..0: unresolved type: A$stream
     ");
 }
 
@@ -28,6 +30,10 @@ fn type_alias_mutual_recursion() {
       !! 0..10: recursive type alias cycle: A
     type user.B = user.A
       !! 10..21: recursive type alias cycle: B
+    type user.A$stream = unknown
+      !! 0..0: unresolved type: B$stream
+    type user.B$stream = unknown
+      !! 0..0: unresolved type: A$stream
     ");
 }
 
@@ -43,6 +49,12 @@ fn type_alias_indirect_cycle_three() {
       !! 10..21: recursive type alias cycle: B
     type user.C = user.A
       !! 21..32: recursive type alias cycle: C
+    type user.A$stream = unknown
+      !! 0..0: unresolved type: B$stream
+    type user.B$stream = unknown
+      !! 0..0: unresolved type: C$stream
+    type user.C$stream = unknown
+      !! 0..0: unresolved type: A$stream
     ");
 }
 
@@ -55,7 +67,12 @@ fn type_alias_valid_recursive_via_container() {
         "test.baml",
         "type JSON = string | int | bool | null | JSON[] | map<string, JSON>",
     );
-    insta::assert_snapshot!(render_tir(&db, file), @"type user.JSON = string | int | bool | null | user.JSON[] | map<string, user.JSON>");
+    insta::assert_snapshot!(render_tir(&db, file), @r"
+    type user.JSON = string | int | bool | null | user.JSON[] | map<string, user.JSON>
+    type user.JSON$stream = string | int | bool | null | unknown[] | map<string, unknown>
+      !! 0..0: unresolved type: JSON$stream
+      !! 0..0: unresolved type: JSON$stream
+    ");
 }
 
 #[test]
@@ -74,6 +91,8 @@ fn type_alias_cycle_used_in_function() {
         return x : user.Loop
       }
     }
+    type user.Loop$stream = unknown
+      !! 0..0: unresolved type: Loop$stream
     ");
 }
 
@@ -88,6 +107,9 @@ fn class_field_self_reference() {
       next: user.Node
     }
       !! 0..24: class cycle: user.Node
+    class user.Node$stream {
+      next: null | unknown @sap.parse_without_null
+    }
     ");
 }
 
@@ -109,6 +131,12 @@ fn class_field_mutual_reference() {
       husband: user.Husband
     }
       !! 27..58: class cycle: user.Husband -> user.Wife -> user.Husband
+    class user.Husband$stream {
+      wife: null | unknown @sap.parse_without_null
+    }
+    class user.Wife$stream {
+      husband: null | unknown @sap.parse_without_null
+    }
     ");
 }
 
@@ -127,6 +155,8 @@ fn type_alias_optional_self_reference() {
     insta::assert_snapshot!(render_tir(&db, file), @r"
     type user.A = user.A?
       !! 0..11: recursive type alias cycle: A
+    type user.A$stream = null | unknown
+      !! 0..0: unresolved type: A$stream
     ");
 }
 
@@ -139,6 +169,8 @@ fn type_alias_union_with_base_case() {
     insta::assert_snapshot!(render_tir(&db, file), @r"
     type user.A = user.A | string
       !! 0..19: recursive type alias cycle: A
+    type user.A$stream = unknown | string
+      !! 0..0: unresolved type: A$stream
     ");
 }
 
@@ -148,7 +180,11 @@ fn type_alias_list_in_union() {
     // List provides structural guard — this is valid.
     let mut db = make_db();
     let file = db.add_file("test.baml", "type A = A[] | string");
-    insta::assert_snapshot!(render_tir(&db, file), @"type user.A = user.A[] | string");
+    insta::assert_snapshot!(render_tir(&db, file), @r"
+    type user.A = user.A[] | string
+    type user.A$stream = unknown[] | string
+      !! 0..0: unresolved type: A$stream
+    ");
 }
 
 #[test]
@@ -157,7 +193,11 @@ fn type_alias_optional_list_self_reference() {
     // List provides structural guard — this is valid.
     let mut db = make_db();
     let file = db.add_file("test.baml", "type A = A[]?");
-    insta::assert_snapshot!(render_tir(&db, file), @"type user.A = user.A[]?");
+    insta::assert_snapshot!(render_tir(&db, file), @r"
+    type user.A = user.A[]?
+    type user.A$stream = null | unknown[]
+      !! 0..0: unresolved type: A$stream
+    ");
 }
 
 #[test]
@@ -166,7 +206,11 @@ fn type_alias_map_in_union() {
     // Map provides structural guard — this is valid.
     let mut db = make_db();
     let file = db.add_file("test.baml", "type A = map<string, A> | string");
-    insta::assert_snapshot!(render_tir(&db, file), @"type user.A = map<string, user.A> | string");
+    insta::assert_snapshot!(render_tir(&db, file), @r"
+    type user.A = map<string, user.A> | string
+    type user.A$stream = map<string, unknown> | string
+      !! 0..0: unresolved type: A$stream
+    ");
 }
 
 #[test]
@@ -180,6 +224,10 @@ fn type_alias_mutual_cycle_through_optional() {
       !! 0..11: recursive type alias cycle: A
     type user.B = user.A
       !! 11..22: recursive type alias cycle: B
+    type user.A$stream = null | unknown
+      !! 0..0: unresolved type: B$stream
+    type user.B$stream = unknown
+      !! 0..0: unresolved type: A$stream
     ");
 }
 
@@ -192,6 +240,10 @@ fn type_alias_mutual_cycle_through_list() {
     insta::assert_snapshot!(render_tir(&db, file), @r"
     type user.A = user.B[]
     type user.B = user.A
+    type user.A$stream = unknown[]
+      !! 0..0: unresolved type: B$stream
+    type user.B$stream = unknown
+      !! 0..0: unresolved type: A$stream
     ");
 }
 
@@ -217,6 +269,12 @@ fn class_required_field_mutual_cycle() {
       a: user.A
     }
       !! 15..31: class cycle: user.A -> user.B -> user.A
+    class user.A$stream {
+      b: null | unknown @sap.parse_without_null
+    }
+    class user.B$stream {
+      a: null | unknown @sap.parse_without_null
+    }
     ");
 }
 
@@ -231,6 +289,9 @@ fn class_required_field_self_cycle() {
       self_ref: user.A
     }
       !! 0..22: class cycle: user.A
+    class user.A$stream {
+      self_ref: null | unknown @sap.parse_without_null
+    }
     ");
 }
 
@@ -255,6 +316,15 @@ fn class_required_field_three_way_cycle() {
       a: user.A
     }
       !! 31..47: class cycle: user.A -> user.B -> user.C -> user.A
+    class user.A$stream {
+      b: null | unknown @sap.parse_without_null
+    }
+    class user.B$stream {
+      c: null | unknown @sap.parse_without_null
+    }
+    class user.C$stream {
+      a: null | unknown @sap.parse_without_null
+    }
     ");
 }
 
@@ -272,6 +342,12 @@ fn class_optional_field_breaks_cycle() {
     class user.B {
       a: user.A
     }
+    class user.A$stream {
+      b: null | unknown
+    }
+    class user.B$stream {
+      a: null | unknown @sap.parse_without_null
+    }
     ");
 }
 
@@ -288,6 +364,12 @@ fn class_list_field_breaks_cycle() {
     }
     class user.B {
       a: user.A
+    }
+    class user.A$stream {
+      bs: unknown[]
+    }
+    class user.B$stream {
+      a: null | unknown @sap.parse_without_null
     }
     ");
 }
@@ -308,6 +390,12 @@ fn class_map_field_breaks_cycle() {
     }
     class user.B {
       a: user.A
+    }
+    class user.A$stream {
+      bm: map<string, unknown>
+    }
+    class user.B$stream {
+      a: null | unknown @sap.parse_without_null
     }
     ");
 }
@@ -331,6 +419,14 @@ fn class_cycle_through_type_alias() {
       a: user.A
     }
       !! 36..52: class cycle: user.A -> user.B -> user.A
+    class user.A$stream {
+      b: null | unknown @sap.parse_without_null
+    }
+    type user.AliasB$stream = unknown
+      !! 0..0: unresolved type: B$stream
+    class user.B$stream {
+      a: null | unknown @sap.parse_without_null
+    }
     ");
 }
 
@@ -351,6 +447,14 @@ fn class_cycle_broken_by_alias_to_optional() {
     class user.B {
       a: user.A
     }
+    class user.A$stream {
+      b: null | unknown
+    }
+    type user.AliasB$stream = null | unknown
+      !! 0..0: unresolved type: B$stream
+    class user.B$stream {
+      a: null | unknown @sap.parse_without_null
+    }
     ");
 }
 
@@ -369,6 +473,12 @@ fn class_union_field_all_variants_same_class() {
       a: user.A
     }
       !! 19..35: class cycle: user.A -> user.B -> user.A
+    class user.A$stream {
+      b: null | unknown | unknown @sap.parse_without_null
+    }
+    class user.B$stream {
+      a: null | unknown @sap.parse_without_null
+    }
     ");
 }
 
@@ -385,6 +495,12 @@ fn class_union_field_different_variants_breaks_cycle() {
     }
     class user.B {
       a: user.A
+    }
+    class user.A$stream {
+      b: null | unknown | string @sap.parse_without_null
+    }
+    class user.B$stream {
+      a: null | unknown @sap.parse_without_null
     }
     ");
 }

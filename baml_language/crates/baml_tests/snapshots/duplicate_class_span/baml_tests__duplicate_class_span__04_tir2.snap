@@ -9,6 +9,10 @@ class user.A {
   field: string
 }
 type user.A = int
+class user.A$stream {
+  field: null | string @sap.parse_without_null
+}
+type user.A$stream = int
 
 === TIR2 (package baml) ===
 

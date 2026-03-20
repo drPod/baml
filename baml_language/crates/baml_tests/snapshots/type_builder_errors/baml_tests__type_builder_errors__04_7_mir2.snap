@@ -9,7 +9,7 @@ fn user.TypeBuilderFn$build_request(from_text: string) -> baml.http.Request {
     let _2: map<string, unknown>
 
     bb0: {
-        _2 = { const "from_text": copy _1 };
+        _2 = { const "from_text": const null };
         _0 = call const fn baml.llm.build_request(const "TypeBuilderFn", copy _2) -> [bb1];
     }
 
@@ -53,7 +53,7 @@ fn user.TypeBuilderFn$render_prompt(from_text: string) -> baml.llm.PromptAst {
     let _2: map<string, unknown>
 
     bb0: {
-        _2 = { const "from_text": copy _1 };
+        _2 = { const "from_text": const null };
         _0 = call const fn baml.llm.render_prompt(const "TypeBuilderFn", copy _2) -> [bb1];
     }
 

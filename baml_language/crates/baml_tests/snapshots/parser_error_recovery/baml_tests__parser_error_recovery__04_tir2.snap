@@ -15,6 +15,12 @@ class user.User {
 class user.Another {
   field: int
 }
+class user.User$stream {
+  name: null | string @sap.parse_without_null
+}
+class user.Another$stream {
+  field: null | int @sap.parse_without_null @sap.in_progress_never
+}
 class user.Partial {
   field1: unknown
   field2: unknown
@@ -29,12 +35,26 @@ function user.NextFunction() -> string throws never {
 }
 enum user.VALUE1
 enum user.ValidEnum
+class user.Partial$stream {
+  field1: null | unknown @sap.parse_without_null
+  field2: null | unknown @sap.parse_without_null
+  field3: null | string @sap.parse_without_null
+  field4: null | string @sap.parse_without_null
+  string: null | unknown @sap.parse_without_null
+}
 class user.Test {
   field1: string
   field2: string
   another: unknown
   string: ")  // Should still parse this
 }"
+}
+class user.Test$stream {
+  field1: null | string @sap.parse_without_null
+  field2: null | string @sap.parse_without_null
+  another: null | unknown @sap.parse_without_null
+  string: ")  // Should still parse this
+}" @sap.pending_never @sap.in_progress_never
 }
 
 === TIR2 (package baml) ===
