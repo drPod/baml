@@ -24,7 +24,6 @@
 
 // Re-export Ty and TypeName from baml_type for convenience
 pub use baml_type::{Ty, TyAttr, TypeName};
-use bex_resource_types::ResourceHandle;
 use indexmap::IndexMap;
 
 /// Metadata about a union type, embedded with values from union-typed contexts.
