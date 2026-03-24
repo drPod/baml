@@ -1520,12 +1520,12 @@ type user.LongParamFn = (first_parameter: map<string, int>, second_parameter: in
 type user.NestedParenUnion = int | string | bool | float[]
 type user.DeepParenUnion = int | string | bool | float | null | int[][]?
 type user.Tree = string | map<string, user.Tree> | user.Tree[] | map<string, map<string, user.Tree | string | int | null>>
-type user.OptionalArray = int[]
+type user.OptionalArray = int?[]
 type user.ArrayOptional = int[]?
-type user.DoubleOptional = int?
+type user.DoubleOptional = int??
 type user.DoubleArray = int[][]
-type user.ComplexPostfix = int | string[]
-type user.DeepPostfix = int | string | bool | float[][]?
+type user.ComplexPostfix = int | string?[][]
+type user.DeepPostfix = int | string | bool | float?[][]?
 type user.Constrained = int
 type user.ConstrainedLong = map<string, int | string | bool>
 class user.TypeAliasSuccess {

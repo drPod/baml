@@ -68,6 +68,13 @@ type user.OptionalFlag = true?
 type user.MixedList = int | string[]
 type user.MixedMap = map<string, int | string>
 type user.UnionOfArrays = int[] | string[]
+type user.NestedUnionArray = int | bool[][]
+type user.OptionalInArray = string?[]
+type user.OptionalArrayOfOptional = string?[]?
+type user.NestedIntArray = int[][]
+type user.TripleNestedArray = int[][][]
+type user.NestedUnionArrayOpt = int | bool[][]?
+type user.OptUnionInArray = int | bool?[]
 type user.ReallyLongMapType = map<string, "fieopwaiwjepfoiwajpoweijf" | int | string | bool | float | int[] | string[] | map<string, int | string> | map<string, map<string, int | string>> | map<string, map<string, map<string, int | string>>> | map<string, map<string, map<string, map<string, int | string>>>>>
 
 === TIR2 (package baml) ===

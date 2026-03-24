@@ -76,6 +76,8 @@ enum Status {
   Inactive
 }
 
+type NestedIntArray = int[][]
+
 type MixedList = (int | string)[]
 
 type OptionalRoleList = "writer"[]?
@@ -84,9 +86,21 @@ type RoleList = "reader"[]
 
 type OptionalRole = "admin"?
 
+type OptionalInArray = string?[]
+
+type OptionalArrayOfOptional = string?[]?
+
 type Role = "user" | "assistant" | "system"
 
 type UnionOfArrays = int[] | string[]
+
+type NestedUnionArray = (int | bool)[][]
+
+type NestedUnionArrayOpt = (int | bool)[][]?
+
+type OptUnionInArray = (int | bool)?[]
+
+type TripleNestedArray = int[][][]
 
 type MixedMap = map<string, int | string>
 

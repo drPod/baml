@@ -58,11 +58,18 @@ class user.User {
 enum user.Status {Active, Inactive}
 type user.MixedList = int | string[]
 type user.MixedMap = map<string, int | string>
+type user.NestedIntArray = int[][]
+type user.NestedUnionArray = int | bool[][]
+type user.NestedUnionArrayOpt = int | bool[][]?
+type user.OptUnionInArray = int | bool?[]
+type user.OptionalArrayOfOptional = string?[]?
 type user.OptionalCode = 200?
 type user.OptionalFlag = true?
+type user.OptionalInArray = string?[]
 type user.OptionalRole = "admin"?
 type user.OptionalRoleList = "writer"[]?
 type user.ReallyLongMapType = map<string, "fieopwaiwjepfoiwajpoweijf" | int | string | bool | float | int[] | string[] | map<string, int | string> | map<string, map<string, int | string>> | map<string, map<string, map<string, int | string>>> | map<string, map<string, map<string, map<string, int | string>>>>>
 type user.Role = "user" | "assistant" | "system"
 type user.RoleList = "reader"[]
+type user.TripleNestedArray = int[][][]
 type user.UnionOfArrays = int[] | string[]
