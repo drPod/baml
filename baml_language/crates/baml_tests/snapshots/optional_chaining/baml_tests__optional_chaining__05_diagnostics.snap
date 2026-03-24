@@ -1,0 +1,59 @@
+---
+source: crates/baml_tests/src/generated_tests.rs
+---
+=== DIAGNOSTICS ===
+  [type] Error: Cannot apply operator 'Add' to types `int?` and `int`
+    ╭─[ optional_chaining.baml:26:5 ]
+    │
+ 26 │     x ?? y
+    │     ───┬──  
+    │        ╰──── Cannot apply operator 'Add' to types `int?` and `int`
+    │ 
+    │ Note: Error code: E0004
+────╯
+
+  [type] Error: Missing return expression. Function expects `string?` but body has no final expression.
+    ╭─[ optional_chaining.baml:35:55 ]
+    │
+ 35 │ ╭─▶ function ChainedOptionalAccess(user: User?) -> string? {
+    ┆ ┆   
+ 37 │ ├─▶ }
+    │ │       
+    │ ╰─────── Missing return expression. Function expects `string?` but body has no final expression.
+    │     
+    │     Note: Error code: E0029
+────╯
+
+  [type] Error: Cannot apply operator 'Add' to types `User?` and `string`
+    ╭─[ optional_chaining.baml:31:1 ]
+    │
+ 31 │     user?.name ?? fallback
+    │ ─────────────┬────────────  
+    │              ╰────────────── Cannot apply operator 'Add' to types `User?` and `string`
+    │ 
+    │ Note: Error code: E0004
+────╯
+
+  [type] Error: Missing return expression. Function expects `string?` but body has no final expression.
+    ╭─[ optional_chaining.baml:40:53 ]
+    │
+ 40 │ ╭─▶ function NestedOptionalChain(user: User?) -> string? {
+    ┆ ┆   
+ 42 │ ├─▶ }
+    │ │       
+    │ ╰─────── Missing return expression. Function expects `string?` but body has no final expression.
+    │     
+    │     Note: Error code: E0029
+────╯
+
+  [type] Error: Missing return expression. Function expects `string?` but body has no final expression.
+    ╭─[ optional_chaining.baml:20:53 ]
+    │
+ 20 │ ╭─▶ function OptionalFieldAccess(user: User?) -> string? {
+    ┆ ┆   
+ 22 │ ├─▶ }
+    │ │       
+    │ ╰─────── Missing return expression. Function expects `string?` but body has no final expression.
+    │     
+    │     Note: Error code: E0029
+────╯

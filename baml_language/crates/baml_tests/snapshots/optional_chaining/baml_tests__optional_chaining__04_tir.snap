@@ -1,0 +1,24 @@
+---
+source: crates/baml_tests/src/generated_tests.rs
+---
+=== TYPE INFERENCE ===
+  Function NullCoalesceBasic:
+    Return: Error { attr: TyAttr(None) }
+    Errors:
+      - Invalid op Add for int? and int
+  Function ChainedOptionalAccess:
+    Return: Void { attr: TyAttr(None) }
+    Errors:
+      - Missing return expression. Function expects `string?` but body has no final expression.
+  Function OptionalChainWithDefault:
+    Return: Error { attr: TyAttr(None) }
+    Errors:
+      - Invalid op Add for User? and string
+  Function NestedOptionalChain:
+    Return: Void { attr: TyAttr(None) }
+    Errors:
+      - Missing return expression. Function expects `string?` but body has no final expression.
+  Function OptionalFieldAccess:
+    Return: Void { attr: TyAttr(None) }
+    Errors:
+      - Missing return expression. Function expects `string?` but body has no final expression.

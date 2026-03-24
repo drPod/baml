@@ -191,7 +191,7 @@ pub(crate) mod support {
             }
             Expr::Throw { value } => format!("throw {}", expr_desc(*value, body)),
             Expr::Binary { op, lhs, rhs } => {
-                format!("{} {op:?} {}", expr_desc(*lhs, body), expr_desc(*rhs, body))
+                format!("{} {op} {}", expr_desc(*lhs, body), expr_desc(*rhs, body))
             }
             Expr::Unary { op, expr: inner } => format!("{op:?} {}", expr_desc(*inner, body)),
             Expr::Call { callee, args } => {
@@ -227,8 +227,20 @@ pub(crate) mod support {
             Expr::FieldAccess { base, field } => {
                 format!("{}.{field}", expr_desc(*base, body))
             }
+            Expr::OptionalFieldAccess { base, field } => {
+                format!("{}?.{field}", expr_desc(*base, body))
+            }
             Expr::Index { base, index } => {
                 format!("{}[{}]", expr_desc(*base, body), expr_desc(*index, body))
+            }
+            Expr::OptionalIndex { base, index } => {
+                format!("{}?.[{}]", expr_desc(*base, body), expr_desc(*index, body))
+            }
+            Expr::OptionalCall { callee, args } => {
+                let callee_str = expr_desc(*callee, body);
+                let args_str: Vec<String> =
+                    args.iter().map(|a| expr_desc(*a, body)).collect();
+                format!("{}?.({})", callee_str, args_str.join(", "))
             }
             Expr::Missing => "<missing>".into(),
         }

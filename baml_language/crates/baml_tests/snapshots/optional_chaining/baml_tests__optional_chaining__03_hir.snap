@@ -1,0 +1,40 @@
+---
+source: crates/baml_tests/src/generated_tests.rs
+---
+=== HIR ITEMS ===
+function NullCoalesceBasic(x: int?, y: int) -> int {
+    x + y
+}
+
+function ChainedOptionalAccess(user: User?) -> string? {
+}
+
+function OptionalChainWithDefault(user: User?, fallback: string) -> string {
+    user + fallback
+}
+
+function NestedOptionalChain(user: User?) -> string? {
+}
+
+function OptionalFieldAccess(user: User?) -> string? {
+}
+
+class Address {
+  street: string
+  zip: string?
+}
+
+class User {
+  name: string
+  address: Address?
+}
+
+class stream_Address {
+  street: null | string
+  zip: null | string | null
+}
+
+class stream_User {
+  name: null | string
+  address: null | stream_Address | null
+}

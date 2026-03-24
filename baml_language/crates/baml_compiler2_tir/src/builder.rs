@@ -290,6 +290,19 @@ impl<'db> TypeInferenceBuilder<'db> {
                     self.resolve_member(&base_ty, field, expr_id)
                 }
             }
+            Expr::OptionalFieldAccess { base, field } => {
+                // BEP-020: a?.b — if a is null, short-circuit to null.
+                // Type: if a: T?, resolve member on T, wrap result in Optional.
+                let base_ty = self.infer_expr(*base, body);
+                let inner_ty = crate::narrowing::remove_null(&base_ty);
+                if matches!(inner_ty, Ty::Never) {
+                    // Base is just null — result is null
+                    Ty::Primitive(PrimitiveType::Null)
+                } else {
+                    let member_ty = self.resolve_member(&inner_ty, field, expr_id);
+                    Ty::Optional(Box::new(member_ty))
+                }
+            }
             Expr::Array { elements } => {
                 let elem_types: Vec<Ty> =
                     elements.iter().map(|e| self.infer_expr(*e, body)).collect();
@@ -359,6 +372,74 @@ impl<'db> TypeInferenceBuilder<'db> {
                         );
                         Ty::Unknown
                     }
+                }
+            }
+            Expr::OptionalIndex { base, index } => {
+                // BEP-020: a?.[expr] — short-circuits to null if a is null.
+                let base_ty = self.infer_expr(*base, body);
+                self.infer_expr(*index, body);
+                let inner_ty = crate::narrowing::remove_null(&base_ty);
+                if matches!(inner_ty, Ty::Never) {
+                    Ty::Primitive(PrimitiveType::Null)
+                } else {
+                    let elem_ty = match inner_ty {
+                        Ty::List(elem_ty) | Ty::EvolvingList(elem_ty) => *elem_ty,
+                        Ty::Map(_, val_ty) | Ty::EvolvingMap(_, val_ty) => *val_ty,
+                        Ty::Unknown | Ty::Error => Ty::Unknown,
+                        _ => {
+                            self.context.report_simple(
+                                TirTypeError::NotIndexable {
+                                    ty: inner_ty.clone(),
+                                },
+                                expr_id,
+                            );
+                            Ty::Unknown
+                        }
+                    };
+                    Ty::Optional(Box::new(elem_ty))
+                }
+            }
+            Expr::OptionalCall { callee, args } => {
+                // BEP-020: func?.(args) — short-circuits to null if callee is null.
+                let is_method_call = matches!(&body.exprs[*callee], Expr::FieldAccess { .. } | Expr::OptionalFieldAccess { .. });
+                let callee_ty = self.infer_expr(*callee, body);
+                for arg in args {
+                    self.infer_expr(*arg, body);
+                }
+                let inner_ty = crate::narrowing::remove_null(&callee_ty);
+                if matches!(inner_ty, Ty::Never) {
+                    Ty::Primitive(PrimitiveType::Null)
+                } else {
+                    let result_ty = match &inner_ty {
+                        Ty::Function { params, ret } => {
+                            let effective_params = if is_method_call {
+                                crate::generics::skip_self_param(params)
+                            } else {
+                                params.as_slice()
+                            };
+                            if effective_params.len() != args.len() {
+                                self.context.report_simple(
+                                    TirTypeError::ArgumentCountMismatch {
+                                        expected: effective_params.len(),
+                                        got: args.len(),
+                                    },
+                                    expr_id,
+                                );
+                            }
+                            *ret.clone()
+                        }
+                        Ty::Unknown | Ty::Error => Ty::Unknown,
+                        _ => {
+                            self.context.report_simple(
+                                TirTypeError::NotCallable {
+                                    ty: inner_ty.clone(),
+                                },
+                                expr_id,
+                            );
+                            Ty::Unknown
+                        }
+                    };
+                    Ty::Optional(Box::new(result_ty))
                 }
             }
             Expr::Missing => Ty::Unknown,
@@ -1554,12 +1635,18 @@ impl<'db> TypeInferenceBuilder<'db> {
                     self.collect_effective_throws_from_expr(*tail, body, out);
                 }
             }
-            Expr::FieldAccess { base, .. } => {
+            Expr::FieldAccess { base, .. } | Expr::OptionalFieldAccess { base, .. } => {
                 self.collect_effective_throws_from_expr(*base, body, out);
             }
-            Expr::Index { base, index } => {
+            Expr::Index { base, index } | Expr::OptionalIndex { base, index } => {
                 self.collect_effective_throws_from_expr(*base, body, out);
                 self.collect_effective_throws_from_expr(*index, body, out);
+            }
+            Expr::OptionalCall { callee, args } => {
+                self.collect_effective_throws_from_expr(*callee, body, out);
+                for arg in args {
+                    self.collect_effective_throws_from_expr(*arg, body, out);
+                }
             }
             Expr::Literal(_) | Expr::Null | Expr::Path(_) | Expr::Missing => {}
         }
@@ -1693,10 +1780,18 @@ impl<'db> TypeInferenceBuilder<'db> {
                     self.collect_throw_facts_from_expr(*tail, body, out);
                 }
             }
-            Expr::FieldAccess { base, .. } => self.collect_throw_facts_from_expr(*base, body, out),
-            Expr::Index { base, index } => {
+            Expr::FieldAccess { base, .. } | Expr::OptionalFieldAccess { base, .. } => {
+                self.collect_throw_facts_from_expr(*base, body, out)
+            }
+            Expr::Index { base, index } | Expr::OptionalIndex { base, index } => {
                 self.collect_throw_facts_from_expr(*base, body, out);
                 self.collect_throw_facts_from_expr(*index, body, out);
+            }
+            Expr::OptionalCall { callee, args } => {
+                self.collect_throw_facts_from_expr(*callee, body, out);
+                for arg in args {
+                    self.collect_throw_facts_from_expr(*arg, body, out);
+                }
             }
             Expr::Catch { base, .. } => {
                 self.collect_throw_facts_from_expr(*base, body, out);
@@ -2672,6 +2767,14 @@ impl<'db> TypeInferenceBuilder<'db> {
             | BinaryOp::BitXor
             | BinaryOp::Shl
             | BinaryOp::Shr => Ty::Primitive(PrimitiveType::Int),
+
+            // Null coalescing: a ?? b — BEP-020
+            // If a: T?, result is T | typeof(b).
+            // Canonical unwrap: a ?? b where a: T? and b: T → T (non-nullable).
+            BinaryOp::NullCoalesce => {
+                let inner_lhs = crate::narrowing::remove_null(lhs);
+                self.join_types(&inner_lhs, rhs)
+            }
         }
     }
 

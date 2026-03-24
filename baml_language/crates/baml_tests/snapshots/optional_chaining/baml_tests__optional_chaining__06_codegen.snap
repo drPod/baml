@@ -1,0 +1,31 @@
+---
+source: crates/baml_tests/src/generated_tests.rs
+---
+function ChainedOptionalAccess(user: User?) -> string? {
+    load_const null
+    return
+}
+
+function NestedOptionalChain(user: User?) -> string? {
+    load_const null
+    return
+}
+
+function NullCoalesceBasic(x: int?, y: int) -> int {
+    load_var x
+    load_var y
+    bin_op +
+    return
+}
+
+function OptionalChainWithDefault(user: User?, fallback: string) -> string {
+    load_var user
+    load_var fallback
+    bin_op +
+    return
+}
+
+function OptionalFieldAccess(user: User?) -> string? {
+    load_const null
+    return
+}

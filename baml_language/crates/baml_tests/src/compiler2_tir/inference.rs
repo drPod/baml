@@ -95,10 +95,10 @@ fn binary_op_int_add() {
         "test.baml",
         "function f(a: int, b: int) -> int { return a + b; }",
     );
-    insta::assert_snapshot!(render_tir(&db, file), @r"
+    insta::assert_snapshot!(render_tir(&db, file), @"
     function user.f(a: int, b: int) -> int {
       { : never
-        return a Add b : int
+        return a + b : int
       }
     }
     ");

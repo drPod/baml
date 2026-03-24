@@ -119,10 +119,10 @@ fn too_many_args() {
         "test.baml",
         "function add(a: int, b: int) -> int { return a + b; }\nfunction f() -> int { return add(1, 2, 3); }",
     );
-    insta::assert_snapshot!(render_tir(&db, file), @r"
+    insta::assert_snapshot!(render_tir(&db, file), @"
     function user.add(a: int, b: int) -> int {
       { : never
-        return a Add b : int
+        return a + b : int
       }
     }
     function user.f() -> int {
@@ -141,10 +141,10 @@ fn too_few_args() {
         "test.baml",
         "function add(a: int, b: int) -> int { return a + b; }\nfunction f() -> int { return add(1); }",
     );
-    insta::assert_snapshot!(render_tir(&db, file), @r"
+    insta::assert_snapshot!(render_tir(&db, file), @"
     function user.add(a: int, b: int) -> int {
       { : never
-        return a Add b : int
+        return a + b : int
       }
     }
     function user.f() -> int {
@@ -238,7 +238,7 @@ fn invalid_binary_op_string_minus_int() {
     insta::assert_snapshot!(render_tir(&db, file), @r#"
     function user.f() -> int {
       { : never
-        return "hello" Sub 5 : unknown
+        return "hello" - 5 : unknown
       }
       !! 28..40: operator `Sub` cannot be applied to `"hello"` and `5`
     }
@@ -249,10 +249,10 @@ fn invalid_binary_op_string_minus_int() {
 fn invalid_binary_op_bool_add() {
     let mut db = make_db();
     let file = db.add_file("test.baml", "function f() -> int { return true + false; }");
-    insta::assert_snapshot!(render_tir(&db, file), @r"
+    insta::assert_snapshot!(render_tir(&db, file), @"
     function user.f() -> int {
       { : never
-        return true Add false : unknown
+        return true + false : unknown
       }
       !! 29..41: operator `Add` cannot be applied to `true` and `false`
     }
@@ -351,7 +351,7 @@ fn if_without_else_let_binding() {
         "test.baml",
         "function f(x: bool) -> int { let y = if (x) { 5 }; return y ?? 0; }",
     );
-    insta::assert_snapshot!(render_tir(&db, file), @r"
+    insta::assert_snapshot!(render_tir(&db, file), @"
     function user.f(x: bool) -> int {
       { : never
         let y = : void
@@ -359,12 +359,10 @@ fn if_without_else_let_binding() {
             { : 5
               5 : 5
             }
-        return y : void
-        0 : unknown
+        return y ?? 0 : void
       }
       !! 36..49: `if` without `else` cannot be used as a value; add an `else` branch
-      !! 58..59: `if` without `else` cannot be used as a value; add an `else` branch
-      !! 50..59: unreachable code: 1 statement(s) after diverging statement
+      !! 58..64: `if` without `else` cannot be used as a value; add an `else` branch
     }
     ");
 }
@@ -415,13 +413,13 @@ fn match_catch_all() {
   };
 }"#,
     );
-    insta::assert_snapshot!(render_tir(&db, file), @r"
+    insta::assert_snapshot!(render_tir(&db, file), @"
     function user.f(x: int) -> int {
       { : never
         return : int
           match (x : int) : int
             y =>
-              y Add 1 : int
+              y + 1 : int
       }
     }
     ");
@@ -643,4 +641,97 @@ function f(x: A | B | null) -> string { return x.name; }"#,
       name: null | string
     }
     ");
+}
+
+// ── BEP-020: Null coalescing operator (??) ─────────────────────────────────
+
+#[test]
+fn null_coalesce_unwraps_optional() {
+    let mut db = make_db();
+    let file = db.add_file(
+        "test.baml",
+        "function f(x: int?) -> int { x ?? 0 }",
+    );
+    insta::assert_snapshot!(render_tir(&db, file), @"
+    function user.f(x: int?) -> int {
+      { : int | 0
+        x ?? 0 : int | 0
+      }
+    }
+    ");
+}
+
+#[test]
+fn null_coalesce_with_variable_default() {
+    let mut db = make_db();
+    let file = db.add_file(
+        "test.baml",
+        "function f(x: int?, y: int) -> int { x ?? y }",
+    );
+    insta::assert_snapshot!(render_tir(&db, file), @"
+    function user.f(x: int?, y: int) -> int {
+      { : int
+        x ?? y : int
+      }
+    }
+    ");
+}
+
+#[test]
+fn null_coalesce_with_string() {
+    let mut db = make_db();
+    let file = db.add_file(
+        "test.baml",
+        r#"function f(name: string?) -> string { let x = "Anonymous"; name ?? x }"#,
+    );
+    insta::assert_snapshot!(render_tir(&db, file), @r#"
+    function user.f(name: string?) -> string {
+      { : string
+        let x = "Anonymous" : "Anonymous" -> string
+        name ?? x : string
+      }
+    }
+    "#);
+}
+
+// ── BEP-020: Optional chaining (?.) ────────────────────────────────────────
+
+#[test]
+fn optional_field_access() {
+    let mut db = make_db();
+    let file = db.add_file(
+        "test.baml",
+        r#"
+class User { name string }
+function f(u: User?) -> string? { u?.name }
+"#,
+    );
+    insta::assert_snapshot!(render_tir(&db, file));
+}
+
+#[test]
+fn optional_chaining_with_null_coalesce() {
+    let mut db = make_db();
+    let file = db.add_file(
+        "test.baml",
+        r#"
+class User { name string }
+function f(u: User?, fallback: string) -> string { u?.name ?? fallback }
+"#,
+    );
+    insta::assert_snapshot!(render_tir(&db, file));
+}
+
+#[test]
+fn chained_optional_field_access() {
+    let mut db = make_db();
+    let file = db.add_file(
+        "test.baml",
+        r#"
+class Address { street string }
+class User { address Address? }
+function f(u: User?) -> string? { u?.address?.street }
+"#,
+    );
+    insta::assert_snapshot!(render_tir(&db, file));
 }
